@@ -93,15 +93,31 @@ python -m bambu_print_tools start-print config.json model.gcode.3mf
 python -m bambu_print_tools check-license "https://www.myminifactory.com/object/..."
 ```
 
-### `start-print` is not yet verified against real hardware
+`monitor` waits up to 10 seconds for the printer to acknowledge the
+connection and exits with an error if it doesn't. The printer's reports can
+be partial, so a line may carry only some of the fields.
 
-The `project_file` MQTT command it sends is the minimal shape captured
-from OrcaSlicer's own debug log. That capture was truncated, so there may
-be additional fields a real printer expects that aren't here yet. Try it
-against your own printer with a cheap or disposable test file first. If
-it's rejected or ignored, re-capture the full command from a slicer's
-debug log while it starts a real print and extend
-`mqtt_client.build_start_print_payload` accordingly.
+### What's verified about `start-print`
+
+On 2026-11-29 a real A1 mini, in LAN mode with Developer Mode on, accepted
+the `project_file` command built by
+`mqtt_client.build_start_print_payload`: it replied `result: success`, went
+from `PREPARE` to `RUNNING`, and began printing the file uploaded with
+`send`.
+
+The limits of that test:
+
+- The command was sent with `mqtt_client.start_print` from a script that
+  read the printer's reply. The `start-print` subcommand itself hasn't been
+  run against hardware, and it doesn't read the reply, so confirm with
+  `monitor` that the print started.
+- It ran without the AMS. `--use-ams` is untested.
+- No other printer model has been tried.
+
+The payload is the minimal shape captured from OrcaSlicer's own debug log,
+and that capture was truncated. If your printer rejects or ignores it,
+re-capture the full command from a slicer's debug log while it starts a
+real print and extend the function. Try a cheap or disposable file first.
 
 ### License checking: platform support changes over time
 
@@ -164,9 +180,11 @@ pytest tests/
 
 Tests use self-authored fixtures: synthetic OrcaSlicer preset JSON with a
 real `inherits` chain, generated trimesh primitives. No mocked network
-calls and no third-party model files. The FTP/MQTT device I/O itself
-isn't unit-tested (there's no fake printer worth testing against). It's
-verified by hand against a real printer when one's available.
+calls and no third-party model files. There's no fake printer worth
+testing against, so most FTP/MQTT device I/O is verified by hand against a
+real one. `monitor` has two tests: one runs everywhere against a local TLS
+server that never acknowledges the connection, and one reads status from a
+real printer when you set `BAMBU_PRINTER_CONFIG` to your config file.
 
 ## License
 

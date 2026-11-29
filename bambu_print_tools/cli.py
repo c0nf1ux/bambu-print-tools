@@ -16,6 +16,8 @@ from pathlib import Path
 from . import ftp_client, license_check, mqtt_client
 from .config import load_config
 
+CONNECT_TIMEOUT_SECONDS = 10
+
 
 def _cmd_send(args):
     config = load_config(args.config)
@@ -48,8 +50,18 @@ def _cmd_monitor(args):
 
     client = mqtt_client.connect(config, on_report)
     client.loop_start()
-    deadline = time.monotonic() + args.seconds if args.seconds else None
     try:
+        # is_connected() stays False until the printer acknowledges, so wait
+        # for that before treating False as "the connection ended".
+        give_up = time.monotonic() + CONNECT_TIMEOUT_SECONDS
+        while not client.is_connected():
+            if time.monotonic() >= give_up:
+                sys.exit(
+                    f"The printer did not acknowledge the connection within {CONNECT_TIMEOUT_SECONDS} s. "
+                    "Check that it is on, in LAN mode, and that the access code is current."
+                )
+            time.sleep(0.1)
+        deadline = time.monotonic() + args.seconds if args.seconds else None
         while client.is_connected() and (deadline is None or time.monotonic() < deadline):
             time.sleep(0.5)
     finally:

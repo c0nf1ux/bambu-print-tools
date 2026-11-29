@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "cryptography"]
 
 [project.scripts]
 bambu-print-tools = "bambu_print_tools.cli:main"

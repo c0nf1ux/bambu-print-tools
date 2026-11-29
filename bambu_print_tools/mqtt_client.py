@@ -84,12 +84,12 @@ def build_start_print_payload(
     uploaded to the printer's storage (captured from OrcaSlicer's own debug
     log, 2026-09-10, docs/AUTOMATION.md in a1-mini-painting-station).
 
-    NOT independently verified against a real printer yet - the captured
-    log line was truncated ("...") and may omit fields OrcaSlicer also
-    sends (e.g. bed_leveling/flow_cali/timelapse flags, a project/task id).
-    If the printer silently ignores or rejects this, re-capture the full,
-    untruncated command from a slicer's debug log before adding guessed
-    fields.
+    A real A1 mini accepted this payload with use_ams=False (2026-11-29):
+    it replied "success" and started the print. The captured log line was
+    truncated ("..."), so it may omit fields OrcaSlicer also sends (e.g.
+    bed_leveling/flow_cali/timelapse flags, a project/task id). If a printer
+    silently ignores or rejects this, re-capture the full, untruncated
+    command from a slicer's debug log before adding guessed fields.
     """
     return {
         "print": {
