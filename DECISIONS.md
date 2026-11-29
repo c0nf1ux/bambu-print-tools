@@ -62,11 +62,11 @@ sent that exact command to start a real print, then reading off the JSON
 it sent.
 
 That capture was truncated. `build_start_print_payload()` ships the
-fields that were actually captured, not a guess at the rest, and the
-README and `DECISIONS.md` both say plainly that it isn't yet verified
-against a real printer. I'd rather ship something honestly partial than
-pad it with plausible-looking fields I never actually saw a real client
-send.
+fields that were actually captured, not a guess at the rest. I'd rather
+ship something honestly partial than pad it with plausible-looking fields
+I never actually saw a real client send. It went out labelled unverified,
+and on 2026-11-29 a real A1 mini accepted the unchanged payload and started
+printing. The README lists what that one test did and didn't cover.
 
 ## Mesh checks that catch what a render looks fine
 
